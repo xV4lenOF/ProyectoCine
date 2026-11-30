@@ -33,9 +33,3 @@ Modos disponibles:
 - `--mode=web` : Inicia solo el servidor Web y API REST (ideal para servidor/despliegue).
 - `--mode=client` : Abre directamente la Cartelera Desktop.
 - `--mode=admin` : Abre directamente el Panel Administrador Desktop.
-
-## Documentación del Proyecto Final (`docs/`)
-- [01_ARQUITECTURA_Y_DISENO.md](docs/01_ARQUITECTURA_Y_DISENO.md) — Diagramas MVC, DAO, SOLID y uso de librerías.
-- [02_INFORME_PRUEBAS_SOFTWARE_Y_SEGURIDAD.md](docs/02_INFORME_PRUEBAS_SOFTWARE_Y_SEGURIDAD.md) — Reporte de testing y seguridad OWASP.
-- [03_PLAN_DESPLIEGUE_MONITOREO_MANTENIMIENTO.md](docs/03_PLAN_DESPLIEGUE_MONITOREO_MANTENIMIENTO.md) — Planes operativos, cron jobs y backups.
-- [04_GUION_SUSTENTACION_PPT.md](docs/04_GUION_SUSTENTACION_PPT.md) — Guía para la exposición oral de 10 minutos.
