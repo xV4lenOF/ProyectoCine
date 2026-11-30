@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLAMA · Tu Cine Multiplataforma</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/imagenes/fondo/logo.png" alt="LLAMA" class="brand-logo" />
+      <div>
+        <span class="logo">LLAMA</span>
+        <span class="tagline">CINE &amp; DULCERÍA</span>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="public-nav">
+      <button class="nav-btn active" data-view="cartelera">🎬 Cartelera</button>
+      <button class="nav-btn" data-view="proximamente">⭐ Próximamente</button>
+      <button class="nav-btn" data-view="dulceria">🍿 Dulcería</button>
+    </nav>
+
+    <div class="auth-actions">
+      <button id="btn-open-login" class="btn btn-outline">👤 Iniciar Sesión</button>
+      <div id="admin-badge" class="admin-badge hidden">
+        <span id="admin-user-label">● Admin</span>
+        <button id="btn-toggle-admin-view" class="btn btn-gold btn-sm">Panel Admin</button>
+        <button id="btn-logout" class="btn btn-outline btn-sm">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA CLIENTE: CARTELERA -->
+    <section id="view-cartelera" class="view active">
+      <div id="hero-banner" class="hero hidden">
+        <div id="hero-bg" class="hero-bg"></div>
+        <button id="hero-prev" class="hero-arrow left" title="Anterior">‹</button>
+        <button id="hero-next" class="hero-arrow right" title="Siguiente">›</button>
+        <div class="hero-content">
+          <div class="hero-text">
+            <span class="pill-gold">EN CARTELERA HOY</span>
+            <h1 id="hero-title">Película Destacada</h1>
+            <p id="hero-meta"></p>
+            <p id="hero-sinopsis" class="hero-sinopsis"></p>
+            <div class="hero-actions">
+              <button id="hero-buy-btn" class="btn btn-primary btn-lg">🎟️ Comprar Entradas</button>
+              <div id="hero-dots" class="hero-dots"></div>
+            </div>
+          </div>
+          <img id="hero-poster" src="" alt="Póster HD" class="hero-poster-hd" />
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Películas en Cartelera</h2>
+        <span class="muted">Selecciona una película para ver fechas reales, horarios, butacas y dulcería</span>
+      </div>
+      <div id="movies-grid" class="movies-grid"></div>
+    </section>
+
+    <!-- VISTA CLIENTE: PRÓXIMAMENTE -->
+    <section id="view-proximamente" class="view">
+      <div class="section-head">
+        <h2>Próximos Estrenos &amp; Preventa</h2>
+        <span class="muted">Asegura tus entradas antes que nadie con nuestra Fila Virtual</span>
+      </div>
+      <div id="upcoming-grid" class="movies-grid"></div>
+    </section>
+
+    <!-- VISTA CLIENTE: DULCERÍA -->
+    <section id="view-dulceria" class="view">
+      <div class="dulceria-hero">
+        <img src="/imagenes/fondo/llama.png" alt="Llamita Dulcería" />
+      </div>
+      <div class="snack-tabs" id="public-snack-tabs">
+        <button class="snack-tab active" data-cat="PALOMITAS">🍿 Palomitas</button>
+        <button class="snack-tab" data-cat="BEBIDAS">🥤 Bebidas</button>
+        <button class="snack-tab" data-cat="COMBOS">🎁 Combos</button>
+      </div>
+      <div id="dulceria-catalog" class="snacks-grid"></div>
+    </section>
+
+    <!-- FLUJO DE COMPRA PASO A PASO -->
+    <section id="booking-wizard" class="wizard hidden">
+      <div class="wizard-card">
+        <div class="wizard-header">
+          <div>
+            <span id="wiz-badge" class="pill-gold">COMPRA DE ENTRADAS</span>
+            <h2 id="wiz-title">Película</h2>
+            <p id="wiz-subtitle" class="muted"></p>
+          </div>
+          <button id="wiz-close" class="btn btn-outline">✕ Cerrar</button>
+        </div>
+
+        <div class="stepper">
+          <div class="step active" data-step="1">1. Horario</div>
+          <div class="step" data-step="2">2. Butacas</div>
+          <div class="step" data-step="3">3. Boletos</div>
+          <div class="step" data-step="4">4. Dulcería</div>
+          <div class="step" data-step="5">5. Pago</div>
+        </div>
+
+        <div id="virtual-queue" class="queue-box hidden">
+          <img src="/imagenes/fondo/reloh.png" alt="Cola" class="queue-icon" />
+          <h3>Fila Virtual de Preventa</h3>
+          <p>Estás en turno para adquirir entradas de estreno exclusivo...</p>
+          <div class="progress-bar"><div id="queue-progress" class="progress-fill"></div></div>
+          <span id="queue-status" class="muted">Conectando a sala...</span>
+        </div>
+
+        <!-- PASO 1: FECHAS REALES Y HORARIO -->
+        <div id="step-1" class="step-pane active">
+          <div class="movie-detail-split">
+            <img id="wiz-poster" src="" alt="Poster" class="wiz-poster" />
+            <div>
+              <p id="wiz-sinopsis" class="sinopsis-full"></p>
+              <label id="lbl-wiz-days">Selecciona el Día:</label>
+              <div id="wiz-day-pills" class="time-pills" style="margin-bottom:14px"></div>
+              <label>Sala Asignada:</label>
+              <input id="wiz-room" type="text" readonly style="margin-bottom:12px;max-width:220px" />
+              <label>Selecciona tu Horario:</label>
+              <div id="wiz-times" class="time-pills"></div>
+            </div>
+          </div>
+          <div class="wiz-footer">
+            <span></span>
+            <button id="btn-to-step2" class="btn btn-primary">Continuar a Butacas →</button>
+          </div>
+        </div>
+
+        <!-- PASO 2: MAPA DE BUTACAS -->
+        <div id="step-2" class="step-pane">
+          <div class="screen-bar">PANTALLA LLAMA CINE</div>
+          <div id="seat-map" class="seat-map"></div>
+          <div class="seat-legend">
+            <span><i class="dot free"></i> Disponible</span>
+            <span><i class="dot selected"></i> Seleccionado</span>
+            <span><i class="dot occupied"></i> Ocupado</span>
+          </div>
+          <div class="wiz-footer">
+            <button class="btn btn-outline" onclick="goStep(1)">← Volver</button>
+            <div>
+              <span class="muted" style="margin-right:12px">Seleccionados: <strong id="lbl-seats">Ninguno</strong></span>
+              <button id="btn-to-step3" class="btn btn-primary">Continuar a Boletos →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3: TIPOS DE BOLETO -->
+        <div id="step-3" class="step-pane">
+          <h3>Asigna tus <strong id="lbl-seat-count">0</strong> entradas <span id="lbl-discount-badge" class="pill-gold hidden"></span></h3>
+          <p class="muted">La suma de boletos debe coincidir con las butacas seleccionadas.</p>
+          <div class="ticket-types">
+            <div class="ticket-row">
+              <div><strong>Entrada Adulto</strong><br><span id="lbl-price-adulto" class="muted">General 2D · S/ 22.00</span></div>
+              <div class="qty-ctrl">
+                <button type="button" onclick="chgTicket('adulto', -1)">-</button>
+                <span id="qty-adulto">0</span>
+                <button type="button" onclick="chgTicket('adulto', 1)">+</button>
+              </div>
+            </div>
+            <div class="ticket-row">
+              <div><strong>Entrada Niño (2-8 años)</strong><br><span id="lbl-price-nino" class="muted">Tarifa Infantil · S/ 13.00</span></div>
+              <div class="qty-ctrl">
+                <button type="button" onclick="chgTicket('nino', -1)">-</button>
+                <span id="qty-nino">0</span>
+                <button type="button" onclick="chgTicket('nino', 1)">+</button>
+              </div>
+            </div>
+            <div class="ticket-row">
+              <div><strong>Entrada Adulto Mayor (+60)</strong><br><span id="lbl-price-mayor" class="muted">Tarifa Preferencial · S/ 16.00</span></div>
+              <div class="qty-ctrl">
+                <button type="button" onclick="chgTicket('mayor', -1)">-</button>
+                <span id="qty-mayor">0</span>
+                <button type="button" onclick="chgTicket('mayor', 1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="wiz-footer">
+            <button class="btn btn-outline" onclick="goStep(2)">← Volver</button>
+            <button id="btn-to-step4" class="btn btn-primary">Continuar a Dulcería →</button>
+          </div>
+        </div>
+
+        <!-- PASO 4: DULCERÍA CON LLAMITA Y CATEGORÍAS -->
+        <div id="step-4" class="step-pane">
+          <div class="dulceria-hero compact-hero">
+            <img src="/imagenes/fondo/llama.png" alt="Llamita Dulcería" />
+          </div>
+          <div class="snack-tabs" id="wiz-snack-tabs">
+            <button type="button" class="snack-tab active" data-cat="PALOMITAS">🍿 Palomitas</button>
+            <button type="button" class="snack-tab" data-cat="BEBIDAS">🥤 Bebidas</button>
+            <button type="button" class="snack-tab" data-cat="COMBOS">🎁 Combos</button>
+          </div>
+          <div id="wiz-snacks" class="snacks-grid compact"></div>
+          <div class="wiz-footer">
+            <button class="btn btn-outline" onclick="goStep(3)">← Volver</button>
+            <button id="btn-to-step5" class="btn btn-primary">Ir a Pagar →</button>
+          </div>
+        </div>
+
+        <!-- PASO 5: PAGO Y TICKET -->
+        <div id="step-5" class="step-pane">
+          <div class="payment-split">
+            <form id="checkout-form" class="checkout-form">
+              <h3>Datos del Comprador</h3>
+              <div class="form-row">
+                <label>Tipo Doc.
+                  <select id="tipo-doc" required>
+                    <option value="DNI">DNI (8 dígitos)</option>
+                    <option value="CE">CE</option>
+                    <option value="RUC">RUC (11 dígitos)</option>
+                  </select>
+                </label>
+                <label>Nro. Documento
+                  <input id="doc-num" type="text" required placeholder="71234567" />
+                </label>
+              </div>
+              <label>Nombre Completo
+                <input id="cli-name" type="text" required placeholder="Ana Torres" />
+              </label>
+              <div class="form-row">
+                <label>Correo (ej: ana@gmail.com)
+                  <input id="cli-email" type="email" required placeholder="ana@gmail.com" />
+                </label>
+                <label>Teléfono (9 dígitos exactos)
+                  <input id="cli-phone" type="text" maxlength="9" required placeholder="999888777" />
+                </label>
+              </div>
+              <label>Método de Pago
+                <select id="pay-method">
+                  <option value="Yape">Yape (QR Instantáneo)</option>
+                  <option value="Tarjeta">Tarjeta Crédito / Débito</option>
+                  <option value="Efectivo">Efectivo en Boletería</option>
+                </select>
+              </label>
+              <div id="yape-qr-box" class="yape-box">
+                <img src="/imagenes/fondo/qr.png" alt="QR Yape" />
+                <span>Escanea el QR para pagar con Yape</span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Confirmar y Emitir Ticket</button>
+              <div id="checkout-msg" class="msg"></div>
+            </form>
+
+            <div class="order-summary">
+              <h3>Resumen de Compra</h3>
+              <div id="summary-lines" class="summary-lines"></div>
+              <div class="summary-total">
+                <span>TOTAL A PAGAR</span>
+                <strong id="summary-total-amount">S/ 0.00</strong>
+              </div>
+            </div>
+          </div>
+          <div class="wiz-footer">
+            <button class="btn btn-outline" onclick="goStep(4)">← Volver</button>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL LOGIN ADMINISTRADOR -->
+    <div id="login-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Acceso Administrador</h3>
+          <button id="btn-close-login" class="btn btn-outline btn-sm">✕</button>
+        </div>
+        <p class="muted">Ingresa con la misma cuenta administrador que creaste en la aplicación Java Desktop.</p>
+        <form id="admin-login-form">
+          <label>Usuario <input id="adm-user" type="text" required /></label>
+          <label>Contraseña <input id="adm-pass" type="password" required /></label>
+          <button type="submit" class="btn btn-primary" style="width:100%">Iniciar Sesión</button>
+          <div id="adm-login-msg" class="msg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANEL PRIVADO DE ADMINISTRADOR -->
+    <section id="view-admin" class="view">
+      <div class="admin-hero-bar">
+        <div>
+          <span class="pill-gold">CONSOLA PRIVADA</span>
+          <h2 style="margin:6px 0 0">Panel Administrativo · LLAMA CINE</h2>
+        </div>
+        <button id="btn-back-client" class="btn btn-outline">← Volver al Cine (Cliente)</button>
+      </div>
+
+      <div class="admin-subtabs">
+        <button class="subtab active" data-sub="ventas">📊 Resumen y Ventas</button>
+        <button class="subtab" data-sub="peliculas">🎬 Gestionar Cartelera</button>
+        <button class="subtab" data-sub="dulceria">🍿 Gestionar Dulcería</button>
+        <button class="subtab" data-sub="tarifas">🏷️ Precios y Descuentos</button>
+        <button class="subtab" data-sub="monitoreo">🩺 Salud y Monitoreo</button>
+      </div>
+
+      <!-- SUBTAB VENTAS -->
+      <div id="sub-ventas" class="subpane active">
+        <div class="kpi-grid">
+          <div class="kpi card kpi-red"><span>Ventas Totales</span><strong id="kpi-count">0</strong></div>
+          <div class="kpi card kpi-gold"><span>Ingresos Totales</span><strong id="kpi-rev">S/ 0.00</strong></div>
+          <div class="kpi card kpi-blue"><span>Ticket Promedio</span><strong id="kpi-avg">S/ 0.00</strong></div>
+          <div class="kpi card kpi-green"><span>Clientes Únicos</span><strong id="kpi-cust">0</strong></div>
+        </div>
+        <div class="charts-grid">
+          <div class="card"><h3 style="margin-top:0">Películas con Más Ingresos</h3><div id="chart-movies" class="bar-chart"></div></div>
+          <div class="card"><h3 style="margin-top:0">Distribución por Método de Pago</h3><div id="chart-payments" class="bar-chart"></div></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input id="adm-search" type="text" placeholder="Buscar por cliente, película, asiento o código..." />
+            <button id="btn-adm-search" class="btn btn-outline">Buscar</button>
+            <button id="btn-export-xlsx" class="btn btn-success">📥 Descargar Excel (.xlsx)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Fecha</th><th>Cliente</th><th>Película</th><th>Asientos</th><th>Pago</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="adm-sales-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DETALLE DE VENTA -->
+      <div id="sale-detail-modal" class="modal hidden">
+        <div class="modal-card" style="max-width:560px">
+          <div class="modal-head">
+            <h3 id="sd-title">Detalle de Venta</h3>
+            <button id="btn-close-sd" class="btn btn-outline btn-sm">✕</button>
+          </div>
+          <div id="sd-body" class="summary-lines"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB GESTIONAR CARTELERA -->
+      <div id="sub-peliculas" class="subpane">
+        <div class="admin-split">
+          <div class="card">
+            <div class="toolbar" style="justify-content:space-between">
+              <h3 style="margin:0">Catálogo Actual (haz clic para editar)</h3>
+              <button id="btn-reset-movies" class="btn btn-outline btn-sm">↺ Restablecer Original</button>
+            </div>
+            <div id="admin-movies-list" class="admin-list"></div>
+          </div>
+          <div class="card">
+            <h3 id="mov-form-title" style="margin-top:0">Agregar / Editar Película</h3>
+            <div class="preview-wrap">
+              <div class="movie-card preview-card">
+                <img id="mov-preview-img" src="" alt="Sin imagen" class="blank-img" />
+                <div class="info">
+                  <div>
+                    <span id="mov-preview-badge" class="pill-gold hidden" style="margin-bottom:6px">PREVENTA</span>
+                    <h3 id="mov-preview-title">Nueva Película</h3>
+                    <p id="mov-preview-meta" class="muted">2 hr 10 min · | +14 | APT</p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm">🎟️ Comprar Entradas</button>
+                </div>
+              </div>
+              <form id="add-movie-form" class="checkout-form" style="flex:1">
+                <input id="mov-id" type="hidden" />
+                <input id="mov-img-url" type="hidden" value="" />
+                <label>Título <input id="mov-title" type="text" required placeholder="Ej: Avengers Secret Wars" /></label>
+                <label>Sinopsis <input id="mov-sinopsis" type="text" required placeholder="Descripción breve..." /></label>
+                <div class="form-row">
+                  <label>Duración <input id="mov-dur" type="text" value="2 hr 10 min" /></label>
+                  <label>Clasificación <input id="mov-clas" type="text" value="| +14 | APT" /></label>
+                </div>
+                <div class="form-row">
+                  <label>Subir Imagen (se guarda en servidor)
+                    <input id="mov-file" type="file" accept="image/*" />
+                  </label>
+                  <label>Sección
+                    <select id="mov-prox">
+                      <option value="false">En Cartelera</option>
+                      <option value="true">Próximamente</option>
+                    </select>
+                  </label>
+                </div>
+                <label>Horarios (separados por coma) <input id="mov-hor" type="text" value="03:00 PM, 06:00 PM, 09:00 PM" /></label>
+                <div class="form-row">
+                  <button type="submit" class="btn btn-primary">Guardar Película</button>
+                  <button type="button" id="btn-clear-mov-form" class="btn btn-outline">Nueva (En Blanco)</button>
+                </div>
+                <div id="mov-msg" class="msg"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB GESTIONAR DULCERÍA -->
+      <div id="sub-dulceria" class="subpane">
+        <div class="admin-split">
+          <div class="card">
+            <div class="toolbar" style="justify-content:space-between">
+              <h3 style="margin:0">Productos de Dulcería</h3>
+              <button id="btn-reset-snacks" class="btn btn-outline btn-sm">↺ Restablecer Dulcería</button>
+            </div>
+            <div id="admin-snacks-list" class="admin-list"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Agregar / Editar Producto</h3>
+            <form id="snack-form" class="checkout-form">
+              <input id="snk-img-url" type="hidden" value="" />
+              <label>Código <input id="snk-code" type="text" required placeholder="Ej: COMBO3" /></label>
+              <label>Nombre <input id="snk-name" type="text" required placeholder="Ej: Combo Mega Familiar" /></label>
+              <div class="form-row">
+                <label>Categoría
+                  <select id="snk-cat">
+                    <option value="PALOMITAS">PALOMITAS</option>
+                    <option value="BEBIDAS">BEBIDAS</option>
+                    <option value="COMBOS">COMBOS</option>
+                  </select>
+                </label>
+                <label>Precio (S/) <input id="snk-price" type="number" step="0.5" min="1" required value="25.00" /></label>
+              </div>
+              <label>Subir Imagen del Producto
+                <input id="snk-file" type="file" accept="image/*" />
+              </label>
+              <div class="form-row">
+                <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                <button type="button" id="btn-clear-snk-form" class="btn btn-outline">Nuevo (En Blanco)</button>
+              </div>
+              <div id="snk-msg" class="msg"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB PRECIOS Y DESCUENTOS -->
+      <div id="sub-tarifas" class="subpane">
+        <div class="card" style="max-width:620px">
+          <h3 style="margin-top:0">Configurar Precios de Entradas y Descuentos por Día</h3>
+          <form id="pricing-form" class="checkout-form">
+            <div class="form-row">
+              <label>Precio Adulto (S/) <input id="pr-adulto" type="number" step="0.5" min="1" value="22.00" /></label>
+              <label>Precio Niño (S/) <input id="pr-nino" type="number" step="0.5" min="1" value="13.00" /></label>
+            </div>
+            <label>Precio Adulto Mayor (S/) <input id="pr-mayor" type="number" step="0.5" min="1" value="16.00" /></label>
+            <div class="form-row">
+              <label>Descuento Día 1 (HOY) % <input id="pr-d0" type="number" min="0" max="90" value="0" /></label>
+              <label>Descuento Día 2 (MAÑANA) % <input id="pr-d1" type="number" min="0" max="90" value="0" /></label>
+            </div>
+            <label>Descuento Día 3 % <input id="pr-d2" type="number" min="0" max="90" value="0" /></label>
+            <button type="submit" class="btn btn-primary">Guardar Tarifas y Descuentos</button>
+            <div id="pr-msg" class="msg"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUBTAB MONITOREO -->
+      <div id="sub-monitoreo" class="subpane">
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin:0">Estado en Tiempo Real (/health &amp; /metrics)</h3>
+            <button id="btn-refresh-mon" class="btn btn-outline">Actualizar</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi card kpi-green"><span>Estado</span><strong id="mon-status">—</strong></div>
+            <div class="kpi card kpi-blue"><span>MySQL</span><strong id="mon-db">—</strong></div>
+            <div class="kpi card kpi-gold"><span>RAM Heap JVM</span><strong id="mon-ram">—</strong></div>
+            <div class="kpi card kpi-red"><span>Peticiones HTTP</span><strong id="mon-req">0</strong></div>
+          </div>
+          <pre id="mon-json" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

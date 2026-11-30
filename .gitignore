@@ -1,0 +1,15 @@
+target/
+logs/
+backups/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+.cinee.properties
+_legacy_backup/
